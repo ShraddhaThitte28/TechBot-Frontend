@@ -62,10 +62,7 @@ function ChatContent() {
   const [failedMessageText, setFailedMessageText] = useState<string | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-  const [preferences, setPreferences] = useState<UserPreferences>(() => ({
-    ...DEFAULT_USER_PREFERENCES,
-    theme: getStoredTheme(),
-  }));
+  const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_USER_PREFERENCES);
   const [selectedCategory, setSelectedCategory] = useState<ChatCategory>("general");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -157,6 +154,10 @@ function ChatContent() {
   // Load User Info and Conversation list on mount or assistant change
   useEffect(() => {
     async function initUserAndChats() {
+      const storedTheme = getStoredTheme();
+      if (storedTheme !== "system") {
+        setPreferences((prev) => (prev.theme === storedTheme ? prev : { ...prev, theme: storedTheme }));
+      }
       if (!getAuthToken()) {
         setUser(null);
         setConversations([]);
@@ -616,7 +617,7 @@ function ChatContent() {
               <MenuIcon className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 min-w-0">
-              <span className="shrink-0 p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+              <span className="hidden sm:inline-flex shrink-0 p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                 {isTech ? (
                   <TerminalIcon className="w-4 h-4 text-emerald-500" />
                 ) : (
