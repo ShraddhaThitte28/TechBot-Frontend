@@ -9,7 +9,9 @@ import {
   ChatCategory,
 } from "../types";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_BASE_URL =
+  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").trim().replace(/\/+$/, "") ||
+  "http://localhost:5000";
 
 export class ApiError extends Error {
   statusCode: number;

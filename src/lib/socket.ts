@@ -2,7 +2,9 @@ import { io, Socket } from "socket.io-client";
 import { ChatbotId, Message } from "../types";
 import { getAuthToken } from "./api";
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const SOCKET_URL =
+  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").trim().replace(/\/+$/, "") ||
+  "http://localhost:5000";
 
 let socket: Socket | null = null;
 let currentActiveRoom: string | null = null;

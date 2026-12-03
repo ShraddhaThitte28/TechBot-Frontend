@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TechBot Frontend
 
-## Getting Started
+Web client for **TechBot**, an AI multi-assistant chatbot platform featuring specialized **Technical Assistant** and **English Learning Assistant** personas, real-time Socket.IO messaging with safe HTTP fallback, JWT authentication, conversation management, personalization settings, message ratings, and an admin analytics dashboard.
 
-First, run the development server:
+- **Backend Repository:** https://github.com/ShraddhaThitte28/TechBot-Backend
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
+- **Framework:** Next.js 16 (App Router, Turbopack)
+- **UI & Language:** React 19, TypeScript 5, Tailwind CSS 4
+- **Real-Time Client:** `socket.io-client`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local Installation & Development
 
-## Learn More
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Configure environment variables:**
+   Create a `.env.local` file in the frontend root:
+   ```env
+   NEXT_PUBLIC_API_URL=http://localhost:5000
+   ```
+   *(If omitted, the client defaults to `http://localhost:5000`. Trailing slashes are automatically trimmed, and both REST API requests and Socket.IO use this same backend URL.)*
+3. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
+   Open `http://localhost:3000`.
 
-To learn more about Next.js, take a look at the following resources:
+### Available Scripts
+- `npm run dev` — Start local Next.js dev server
+- `npm run build` — Create optimized production build
+- `npm run start` — Start production server
+- `npm run lint` — Run ESLint
+- `npm run test:transport` — Run Socket.IO / HTTP fallback transport contract tests
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Environment Variables
 
-## Deploy on Vercel
+| Variable | Required | Description |
+| :--- | :---: | :--- |
+| `NEXT_PUBLIC_API_URL` | Yes (Production) | Base URL of the deployed TechBot Flask backend (e.g. `https://<your-render-service>.onrender.com`, no trailing slash). Used for both HTTP API and Socket.IO connections. |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploying to Vercel
+
+1. Sign in to [Vercel](https://vercel.com) and click **Add New → Project**.
+2. Import the **TechBot-Frontend** GitHub repository (`main` branch).
+3. Keep the default Next.js build settings:
+   - **Framework Preset:** Next.js
+   - **Root Directory:** `./`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `.next`
+4. Under **Environment Variables**, add `NEXT_PUBLIC_API_URL` set to your deployed Render backend URL.
+5. Click **Deploy**.
+6. Copy the resulting Vercel production URL and add it to `CORS_ORIGINS` in the Render backend service settings so cross-origin REST and Socket.IO requests are allowed.
