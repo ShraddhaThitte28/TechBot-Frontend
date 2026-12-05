@@ -17,6 +17,10 @@ The application provides real-time messaging via Socket.IO with safe HTTP fallba
 | **Frontend GitHub Repository** | https://github.com/ShraddhaThitte28/TechBot-Frontend |
 | **Backend GitHub Repository** | https://github.com/ShraddhaThitte28/TechBot-Backend |
 
+### Project Documentation
+- **System Architecture Specification:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Full MCA Academic Project Documentation:** [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md)
+
 ---
 
 ## Technology Stack
@@ -34,11 +38,11 @@ The application provides real-time messaging via Socket.IO with safe HTTP fallba
 
 ## Main Features
 
-- **Enhanced Authentication UI (`/login`, `/register`):**
-  - Registration includes a **Confirm Password** field, **independent show/hide password toggles** for Password and Confirm Password, and live + submit-blocking **password-match validation** (`"Passwords do not match."`). `Confirm Password` is validated client-side only and is **never sent to the backend or stored in MongoDB**.
-  - Login includes an accessible **show/hide password toggle** with the password **hidden by default**.
+- **Enhanced Authentication UI (`/login`, `/register`, `AuthModal`):**
+  - Registration includes **Full Name**, **Email Address**, **Password**, and **Confirm Password**, with **independent show/hide password toggles** and live + submit-blocking **password-match validation** (`"Passwords do not match."`). `Confirm Password` is validated client-side only and is **never sent to the backend or stored in MongoDB**.
+  - Both `/login` and the `AuthModal` Sign In form include an independent accessible **show/hide password toggle** with the password **hidden by default**.
   - JWT-based authenticated API communication and session persistence.
-- **Dual Specialized Assistants:** Technical Assistant and English Learning Assistant with starter prompts and persona switching.
+- **Dual Specialized Assistants & Rich Markdown Rendering:** Technical Assistant and English Learning Assistant powered by **OpenRouter** through the Flask backend, with starter prompts, persona switching, and a zero-dependency React Markdown renderer in `MessageBubble.tsx` (headings, bold/italic, inline code, fenced code blocks with Copy button, responsive tables, lists, horizontal rules, and unescaped punctuation).
 - **Real-Time Socket.IO Messaging & Safe Fallback:** Single-transport contract (`executeMessageSend`) with room-join acknowledgements and automatic HTTP fallback only before Socket.IO emission.
 - **Conversation Management:** Create, list, filter, switch, inline rename, and inline delete with confirmation (Rename/Delete visible on mobile touchscreens and desktop hover/keyboard focus).
 - **Personalization & Engagement:** Light, Dark, and System theme modes (hydration-safe), custom assistant display names, chat tone categories (`general`, `casual`, `professional`, `creative`), and assistant response ratings (`up`/`down`) with optional text feedback.
@@ -53,6 +57,10 @@ Implemented with Next.js 16 App Router under `src/`:
 
 ```text
 frontend/
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── PROJECT_DOCUMENTATION.md
+│   └── screenshots/          # 15 verified application screenshots (01–15)
 ├── public/
 ├── src/
 │   ├── app/
@@ -165,15 +173,41 @@ Open `http://localhost:3000`.
 | Check | Result |
 | :--- | :--- |
 | Transport contract tests (`npm run test:transport`) | **4/4 passed** |
+| Markdown rendering tests (`MessageBubble`) | **14/14 passed** |
 | ESLint (`npm run lint`) | **0 errors, 0 warnings** |
 | TypeScript (`tsc --noEmit`) | **0 errors** |
 | Next.js production build (`npm run build`) | **Succeeded** (`8/8` static pages) |
 | Local Playwright Chrome & Edge QA (`1280px`, `768px`, `375px`) | **64/64 passed** (`pageErrors=0`) |
-| Auth UI live browser QA (Confirm Password & independent show/hide) | **9/9 passed** |
+| Live Chrome AuthModal QA (Sign In, Register, 3 eye toggles, mobile `375px`) | **7/7 passed** |
 
 ### Live Production Verification (`https://tech-bot-frontend.vercel.app`)
-- **18/18 checks passed**, **0 CORS errors**, **0 browser page/hydration errors**.
-- Verified landing page, invalid login, registration, JWT reload persistence, Socket.IO connection to Render, conversation create/rename/delete/history, assistant switching, theme & settings persistence in Atlas, admin `403` RBAC for normal users, `375px` mobile responsiveness, and logout/re-login.
+- Verified landing page, Sign In & Register flows, JWT reload persistence, Socket.IO connection to Render, live **OpenRouter** AI responses for both Technical Assistant and English Learning Assistant, chat history, inline rename/delete, response ratings & feedback, theme & settings persistence in MongoDB Atlas, admin `403` RBAC for normal users, `375px` mobile responsiveness, and `0` CORS errors.
 
-### Current AI Integration Limitation
-Production `AI_API_KEY` (Groq) is pending configuration on Render due to Groq Console OAuth sign-in issues. Real AI-generated responses have therefore not yet been verified in production; graceful HTTP `503` error handling, message preservation, and retry UX have been verified.
+---
+
+## Application Screenshots
+
+### Authentication (Login, Registration & Password Visibility)
+![Login Page](docs/screenshots/01_Login_Page.jpg)
+![Registration Page](docs/screenshots/02_Registration_Page.png)
+![Registration Password Visible and Mismatch Validation](docs/screenshots/09_Registration_password_Visible.png)
+
+### Landing & Assistant Workspaces
+![Assistant Selection](docs/screenshots/05_Assistant_Selection.png)
+![Technical Assistant Workspace](docs/screenshots/03_Technical_Assistant.png)
+![English Learning Assistant Workspace](docs/screenshots/04_English-Learning-Assistant.png)
+
+### Live AI Responses, Chat History & Feedback Ratings
+![Technical Assistant Live Response](docs/screenshots/12_Technical_Assistance_Response.jpg)
+![English Learning Assistant Live Response](docs/screenshots/13_English_Learning_Assistance_Response.jpg)
+![Chat History](docs/screenshots/14_Chat_History.jpg)
+![Response Ratings and Feedback](docs/screenshots/15_Feedback.jpg)
+
+### Conversation Management (Rename & Delete)
+![Rename Conversation](docs/screenshots/10_Rename_Conversation.png)
+![Delete Conversation](docs/screenshots/08_Delete_Conversation.png)
+
+### Personalization Settings & Themes
+![Settings Page](docs/screenshots/11_Settings_Page.png)
+![Light Theme](docs/screenshots/07_Light_Theme.png)
+![Dark Theme](docs/screenshots/06_Dark_Theme.png)
