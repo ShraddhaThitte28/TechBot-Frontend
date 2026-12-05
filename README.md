@@ -19,7 +19,7 @@ The application provides real-time messaging via Socket.IO with safe HTTP fallba
 
 ### Project Documentation
 - **System Architecture Specification:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- **Full MCA Academic Project Documentation:** [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md)
+- **Project Documentation:** [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md)
 
 ---
 
