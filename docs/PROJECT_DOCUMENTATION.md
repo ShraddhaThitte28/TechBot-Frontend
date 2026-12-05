@@ -2,21 +2,19 @@
 
 ---
 
-## Title Page
+## PROJECT TITLE PAGE
 
-- **Official Project Title:** AI Chat Bot (MCA Project 4)
-- **Application Name:** TechBot – AI Multi-Assistant Chatbot
-- **Student Name:** Shraddha Thitte
-- **Roll / Seat Number:** `[Enter Roll / Seat Number]`
-- **Program & Semester:** Master of Computer Applications (MCA) — `[Enter Semester]`
-- **Institution:** IMCC Pune
-- **Internship Organization / Mentor:** `[Enter Organization / Mentor Name]`
-- **Academic Year:** `[Enter Academic Year, e.g., 2025–2026]`
-- **Submission Date:** 5 December 2026
-- **Live Frontend URL:** https://tech-bot-frontend.vercel.app
-- **Live Backend URL:** https://techbot-backend-d5fd.onrender.com
-- **Frontend Repository:** https://github.com/ShraddhaThitte28/TechBot-Frontend
-- **Backend Repository:** https://github.com/ShraddhaThitte28/TechBot-Backend
+**Project Title:** AI Chat Bot
+
+**Application Name:** TechBot – AI Multi-Assistant Chatbot
+
+**Live Application URL:** https://tech-bot-frontend.vercel.app
+
+**Live Backend URL:** https://techbot-backend-d5fd.onrender.com
+
+**Frontend GitHub Repository:** https://github.com/ShraddhaThitte28/TechBot-Frontend
+
+**Backend GitHub Repository:** https://github.com/ShraddhaThitte28/TechBot-Backend
 
 ---
 
