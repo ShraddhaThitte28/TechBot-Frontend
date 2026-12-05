@@ -68,7 +68,7 @@ export default function Home() {
 
           <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl mx-auto">
             TechBot provides two purpose-built, guardrailed chatbot personas powered by
-            Groq LPU high-speed inference, MongoDB persistence, and conversational memory.
+            Flask, OpenRouter AI integration, MongoDB persistence, and conversational memory.
           </p>
         </div>
 
@@ -192,10 +192,10 @@ export default function Home() {
               </div>
               <div>
                 <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
-                  Fast Groq LPU Inference
+                  OpenRouter AI Integration
                 </h4>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                  High-speed response streaming powered by Groq Cloud API and openai/gpt-oss-20b.
+                  Real-time AI responses delivered through Flask and OpenRouter&apos;s OpenAI-compatible API.
                 </p>
               </div>
             </div>

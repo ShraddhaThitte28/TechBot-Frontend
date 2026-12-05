@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { User } from "../types";
 import { api, ApiError } from "../lib/api";
-import { XIcon, UserIcon, ShieldCheckIcon } from "./Icons";
+import { XIcon, UserIcon, ShieldCheckIcon, EyeIcon, EyeOffIcon } from "./Icons";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -16,8 +16,13 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const passwordsMismatch = isRegister && confirmPassword.length > 0 && password !== confirmPassword;
 
   if (!isOpen) return null;
 
@@ -35,6 +40,10 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
     }
     if (password.length < 6) {
       setError("Password must be at least 6 characters long.");
+      return;
+    }
+    if (isRegister && password !== confirmPassword) {
+      setError("Passwords do not match.");
       return;
     }
 
@@ -96,6 +105,9 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
             type="button"
             onClick={() => {
               setIsRegister(false);
+              setConfirmPassword("");
+              setShowPassword(false);
+              setShowConfirmPassword(false);
               setError(null);
             }}
             className={`py-2 text-xs font-semibold rounded-lg transition-all ${
@@ -110,6 +122,8 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
             type="button"
             onClick={() => {
               setIsRegister(true);
+              setShowPassword(false);
+              setShowConfirmPassword(false);
               setError(null);
             }}
             className={`py-2 text-xs font-semibold rounded-lg transition-all ${
@@ -162,18 +176,80 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+            <label htmlFor="auth-modal-password" className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
               Password
             </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-              required
-            />
+            {isRegister ? (
+              <div className="relative">
+                <input
+                  id="auth-modal-password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  title={showPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
+                >
+                  {showPassword ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
+                </button>
+              </div>
+            ) : (
+              <input
+                id="auth-modal-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                required
+              />
+            )}
           </div>
+
+          {isRegister && (
+            <div>
+              <label htmlFor="auth-modal-confirm-password" className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                Confirm Password
+              </label>
+              <div className="relative">
+                <input
+                  id="auth-modal-confirm-password"
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="••••••••"
+                  aria-invalid={passwordsMismatch}
+                  className={`w-full px-3.5 py-2.5 pr-11 rounded-xl border bg-white dark:bg-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 ${
+                    passwordsMismatch
+                      ? "border-red-400 dark:border-red-500 focus:ring-red-500/20 focus:border-red-500"
+                      : "border-zinc-300 dark:border-zinc-700 focus:ring-indigo-500/20 focus:border-indigo-500"
+                  }`}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                  title={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
+                >
+                  {showConfirmPassword ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
+                </button>
+              </div>
+              {passwordsMismatch && (
+                <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+                  Passwords do not match.
+                </p>
+              )}
+            </div>
+          )}
 
           <button
             type="submit"

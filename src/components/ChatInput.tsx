@@ -107,7 +107,7 @@ export default function ChatInput({
 
       {/* Footnote */}
       <p className="text-center text-[11px] text-zinc-400 dark:text-zinc-500 mt-2">
-        TechBot maintains chronological 20-message memory. Powered by Flask & Groq Cloud API.
+        TechBot maintains chronological 20-message memory. Powered by Flask &amp; OpenRouter.
       </p>
     </div>
   );

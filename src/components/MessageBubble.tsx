@@ -71,8 +71,264 @@ function MessageBubble({
     }
   };
 
-  // Helper to render code blocks vs regular paragraphs
+  const unescapeMarkdown = (text: string): string =>
+    text.replace(/\\([\\`*_{}[\]()#+\-.!|"'])/g, "$1");
+
+  const renderInlineMarkdown = (text: string, keyPrefix: string): React.ReactNode[] => {
+    const tokens = text.split(/(`[^`]+`)/g);
+    const nodes: React.ReactNode[] = [];
+
+    tokens.forEach((token, tokenIdx) => {
+      if (!token) return;
+      if (token.startsWith("`") && token.endsWith("`") && token.length >= 2) {
+        nodes.push(
+          <code
+            key={`${keyPrefix}-code-${tokenIdx}`}
+            className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono text-[0.85em]"
+          >
+            {token.slice(1, -1)}
+          </code>
+        );
+        return;
+      }
+
+      // Match **bold**, __bold__, *italic*, or _italic_ (avoiding snake_case underscores)
+      const inlinePattern = /(\*\*[^*\n]+?\*\*|__[^_\n]+?__|(?<!\\)\*(?!\s)[^*\n]+?(?<!\s)\*|(?<![\w\\])_(?!\s)[^_\n]+?(?<!\s)_(?!\w))/g;
+      let lastIndex = 0;
+      let match: RegExpExecArray | null;
+      let partIdx = 0;
+
+      while ((match = inlinePattern.exec(token)) !== null) {
+        if (match.index > lastIndex) {
+          nodes.push(
+            <React.Fragment key={`${keyPrefix}-txt-${tokenIdx}-${partIdx++}`}>
+              {unescapeMarkdown(token.slice(lastIndex, match.index))}
+            </React.Fragment>
+          );
+        }
+
+        const matched = match[0];
+        if (
+          (matched.startsWith("**") && matched.endsWith("**")) ||
+          (matched.startsWith("__") && matched.endsWith("__"))
+        ) {
+          nodes.push(
+            <strong
+              key={`${keyPrefix}-b-${tokenIdx}-${partIdx++}`}
+              className="font-semibold text-zinc-900 dark:text-zinc-100"
+            >
+              {renderInlineMarkdown(matched.slice(2, -2), `${keyPrefix}-bi-${tokenIdx}-${partIdx}`)}
+            </strong>
+          );
+        } else if (
+          (matched.startsWith("*") && matched.endsWith("*")) ||
+          (matched.startsWith("_") && matched.endsWith("_"))
+        ) {
+          nodes.push(
+            <em key={`${keyPrefix}-i-${tokenIdx}-${partIdx++}`} className="italic">
+              {unescapeMarkdown(matched.slice(1, -1))}
+            </em>
+          );
+        }
+
+        lastIndex = inlinePattern.lastIndex;
+      }
+
+      if (lastIndex < token.length) {
+        nodes.push(
+          <React.Fragment key={`${keyPrefix}-tail-${tokenIdx}-${partIdx}`}>
+            {unescapeMarkdown(token.slice(lastIndex))}
+          </React.Fragment>
+        );
+      }
+    });
+
+    return nodes;
+  };
+
+  const isTableSeparator = (line: string): boolean => {
+    const trimmed = line.trim();
+    return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(trimmed);
+  };
+
+  const parseTableRow = (line: string): string[] => {
+    let trimmed = line.trim();
+    if (trimmed.startsWith("|")) trimmed = trimmed.slice(1);
+    if (trimmed.endsWith("|")) trimmed = trimmed.slice(0, -1);
+    return trimmed.split("|").map((cell) => cell.trim());
+  };
+
+  const renderMarkdownBlock = (block: string, blockKey: string): React.ReactNode[] => {
+    const lines = block.replace(/\r\n/g, "\n").split("\n");
+    const elements: React.ReactNode[] = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (!trimmed) {
+        i += 1;
+        continue;
+      }
+
+      // Horizontal rule
+      if (/^([-*_])\1{2,}$/.test(trimmed)) {
+        elements.push(
+          <hr key={`${blockKey}-hr-${i}`} className="my-3 border-zinc-200 dark:border-zinc-700/80" />
+        );
+        i += 1;
+        continue;
+      }
+
+      // Headings (# to ####)
+      const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+      if (headingMatch) {
+        const level = headingMatch[1].length;
+        const headingText = headingMatch[2].trim();
+        const headingClasses: Record<number, string> = {
+          1: "text-base font-bold text-zinc-900 dark:text-zinc-100 mt-3 mb-1.5",
+          2: "text-[15px] font-bold text-zinc-900 dark:text-zinc-100 mt-3 mb-1.5",
+          3: "text-sm font-semibold text-zinc-900 dark:text-zinc-100 mt-2.5 mb-1",
+          4: "text-sm font-semibold text-zinc-800 dark:text-zinc-200 mt-2 mb-1",
+        };
+        elements.push(
+          <div key={`${blockKey}-h-${i}`} role="heading" aria-level={level} className={headingClasses[level]}>
+            {renderInlineMarkdown(headingText, `${blockKey}-h-${i}`)}
+          </div>
+        );
+        i += 1;
+        continue;
+      }
+
+      // Markdown table
+      if (trimmed.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+        const headers = parseTableRow(lines[i]);
+        i += 2;
+        const rows: string[][] = [];
+        while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+          rows.push(parseTableRow(lines[i]));
+          i += 1;
+        }
+        elements.push(
+          <div
+            key={`${blockKey}-tbl-${i}`}
+            className="my-3 overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-700/80"
+          >
+            <table className="w-full border-collapse text-left text-xs sm:text-sm">
+              <thead className="bg-zinc-50 dark:bg-zinc-800/80">
+                <tr>
+                  {headers.map((header, hIdx) => (
+                    <th
+                      key={`${blockKey}-th-${i}-${hIdx}`}
+                      className="px-3 py-2 font-semibold text-zinc-900 dark:text-zinc-100 border-b border-zinc-200 dark:border-zinc-700"
+                    >
+                      {renderInlineMarkdown(header, `${blockKey}-th-${i}-${hIdx}`)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-200/80 dark:divide-zinc-800">
+                {rows.map((row, rIdx) => (
+                  <tr key={`${blockKey}-tr-${i}-${rIdx}`} className="bg-white dark:bg-zinc-900/40">
+                    {headers.map((_, cIdx) => (
+                      <td
+                        key={`${blockKey}-td-${i}-${rIdx}-${cIdx}`}
+                        className="px-3 py-2 text-zinc-700 dark:text-zinc-300 align-top"
+                      >
+                        {renderInlineMarkdown(row[cIdx] ?? "", `${blockKey}-td-${i}-${rIdx}-${cIdx}`)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+        continue;
+      }
+
+      // Unordered list
+      if (/^\s*[-*•]\s+/.test(line)) {
+        const items: string[] = [];
+        const startIdx = i;
+        while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*•]\s+/, ""));
+          i += 1;
+        }
+        elements.push(
+          <ul key={`${blockKey}-ul-${startIdx}`} className="my-2 ml-5 list-disc space-y-1 leading-relaxed">
+            {items.map((item, idx) => (
+              <li key={`${blockKey}-uli-${startIdx}-${idx}`} className="break-words">
+                {renderInlineMarkdown(item, `${blockKey}-uli-${startIdx}-${idx}`)}
+              </li>
+            ))}
+          </ul>
+        );
+        continue;
+      }
+
+      // Ordered list
+      if (/^\s*\d+[.)]\s+/.test(line)) {
+        const items: string[] = [];
+        const startIdx = i;
+        while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*\d+[.)]\s+/, ""));
+          i += 1;
+        }
+        elements.push(
+          <ol key={`${blockKey}-ol-${startIdx}`} className="my-2 ml-5 list-decimal space-y-1 leading-relaxed">
+            {items.map((item, idx) => (
+              <li key={`${blockKey}-oli-${startIdx}-${idx}`} className="break-words">
+                {renderInlineMarkdown(item, `${blockKey}-oli-${startIdx}-${idx}`)}
+              </li>
+            ))}
+          </ol>
+        );
+        continue;
+      }
+
+      // Regular paragraph
+      const paraLines: string[] = [];
+      const startIdx = i;
+      while (
+        i < lines.length &&
+        lines[i].trim() !== "" &&
+        !/^([-*_])\1{2,}$/.test(lines[i].trim()) &&
+        !/^(#{1,4})\s+/.test(lines[i].trim()) &&
+        !/^\s*[-*•]\s+/.test(lines[i]) &&
+        !/^\s*\d+[.)]\s+/.test(lines[i]) &&
+        !(lines[i].includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
+      ) {
+        paraLines.push(lines[i]);
+        i += 1;
+      }
+
+      elements.push(
+        <p key={`${blockKey}-p-${startIdx}`} className="my-1.5 break-words leading-relaxed">
+          {paraLines.map((pLine, pIdx) => (
+            <React.Fragment key={`${blockKey}-pl-${startIdx}-${pIdx}`}>
+              {pIdx > 0 && <br />}
+              {renderInlineMarkdown(pLine, `${blockKey}-pl-${startIdx}-${pIdx}`)}
+            </React.Fragment>
+          ))}
+        </p>
+      );
+    }
+
+    return elements;
+  };
+
+  // Helper to render code blocks and formatted Markdown for assistant messages
   const renderContent = (content: string) => {
+    if (isUser) {
+      return (
+        <p className="whitespace-pre-wrap break-words leading-relaxed">
+          {content}
+        </p>
+      );
+    }
+
     const parts = content.split(/(```[\s\S]*?```)/g);
 
     return parts.map((part, index) => {
@@ -105,10 +361,12 @@ function MessageBubble({
         );
       }
 
+      if (!part.trim()) return null;
+
       return (
-        <p key={index} className="whitespace-pre-wrap break-words leading-relaxed">
-          {part}
-        </p>
+        <div key={index} className="space-y-1">
+          {renderMarkdownBlock(part, `b-${index}`)}
+        </div>
       );
     });
   };
